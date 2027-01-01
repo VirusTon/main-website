@@ -92,7 +92,7 @@
     .search-box input {
       width: 100%;
       height: 48px;
-      padding: 0 43px 0 43px;
+      padding: 0 43px;
 
       background: rgba(24,36,58,.95);
       border: 1px solid var(--border);
@@ -123,7 +123,7 @@
       pointer-events: none;
     }
 
-    /* زر مسح البحث - زر واحد فقط */
+    /* زر مسح البحث */
     .clear-search {
       position: absolute;
       left: 10px;
@@ -254,7 +254,7 @@
       border-color: var(--gold);
     }
 
-    /* شبكة البطاقات - تلقائي افتراضياً */
+    /* شبكة البطاقات */
     .cards {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -528,7 +528,6 @@
           aria-label="البحث عن صفحة"
         >
 
-        <!-- زر مسح واحد -->
         <button
           class="clear-search"
           id="clearSearch"
@@ -574,11 +573,9 @@
             <label for="columnSetting">عدد الأعمدة</label>
 
             <select class="setting-select" id="columnSetting">
-
               <option value="auto">تلقائي حسب الشاشة</option>
               <option value="one">عمود واحد</option>
               <option value="two">عمودان</option>
-
             </select>
 
           </div>
@@ -601,7 +598,7 @@
         <div class="image-frame">
 
           <img
-            src="assets/images/ayman-photo.jpg"
+            data-src="assets/images/ayman-photo.jpg"
             alt="صورة المرحوم أيمن"
             loading="lazy"
             decoding="async"
@@ -626,7 +623,7 @@
 
         <div class="image-frame">
           <img
-            src="مسار-الصورة.jpg"
+            data-src="مسار-الصورة.jpg"
             alt="وصف الصورة"
             loading="lazy"
             decoding="async"
@@ -692,6 +689,97 @@
     const allCards =
       [...cards.querySelectorAll(".card")];
 
+    // مراقب تحميل الصور
+    let imageObserver = null;
+
+    // تحميل صورة واحدة عند الحاجة
+    function loadImage(img) {
+
+      const imagePath = img.dataset.src;
+
+      if (!imagePath || img.hasAttribute("src")) {
+        return;
+      }
+
+      img.src = imagePath;
+      img.removeAttribute("data-src");
+
+    }
+
+    // بدء مراقبة الصور القريبة من الشاشة
+    function startImageObserver() {
+
+      // لا نراقب الصور إذا كانت مخفية
+      if (imageSetting.value !== "show") {
+        return;
+      }
+
+      // إنهاء المراقب السابق إن وجد
+      if (imageObserver) {
+        imageObserver.disconnect();
+      }
+
+      // المتصفحات التي تدعم IntersectionObserver
+      if ("IntersectionObserver" in window) {
+
+        imageObserver = new IntersectionObserver(
+          (entries, observer) => {
+
+            entries.forEach(entry => {
+
+              if (entry.isIntersecting) {
+
+                const img = entry.target;
+
+                loadImage(img);
+
+                observer.unobserve(img);
+
+              }
+
+            });
+
+          },
+          {
+            root: null,
+            rootMargin: "200px 0px",
+            threshold: 0
+          }
+        );
+
+        // مراقبة الصور التي لم تبدأ تحميلها
+        cards.querySelectorAll("img[data-src]").forEach(img => {
+
+          imageObserver.observe(img);
+
+        });
+
+      } else {
+
+        // بديل للمتصفحات القديمة
+        cards.querySelectorAll("img[data-src]").forEach(img => {
+
+          loadImage(img);
+
+        });
+
+      }
+
+    }
+
+    // إيقاف مراقبة الصور غير المحملة
+    function stopImageObserver() {
+
+      if (imageObserver) {
+
+        imageObserver.disconnect();
+
+        imageObserver = null;
+
+      }
+
+    }
+
     // فتح وإغلاق الإعدادات
     settingsButton.addEventListener("click", () => {
 
@@ -724,11 +812,16 @@
     // تطبيق إعدادات العرض
     function applySettings() {
 
+      const showImages =
+        imageSetting.value === "show";
+
+      // إظهار أو إخفاء الصور
       cards.classList.toggle(
         "hide-images",
-        imageSetting.value === "hide"
+        !showImages
       );
 
+      // تحديث الأعمدة
       cards.classList.remove(
         "one-column",
         "two-columns"
@@ -740,6 +833,17 @@
 
       if (columnSetting.value === "two") {
         cards.classList.add("two-columns");
+      }
+
+      // إدارة تحميل الصور
+      if (showImages) {
+
+        startImageObserver();
+
+      } else {
+
+        stopImageObserver();
+
       }
 
       // حفظ الاختيارات
@@ -760,7 +864,7 @@
     }
 
     // استعادة إعدادات المستخدم
-    // التلقائي هو الافتراضي عند أول زيارة
+    // الافتراضي: الصور ظاهرة والتوزيع تلقائي
     try {
 
       const savedImages =
@@ -868,7 +972,7 @@
 
     });
 
-    // تشغيل الإعدادات والبحث
+    // التشغيل الأول
     applySettings();
     performSearch();
 
