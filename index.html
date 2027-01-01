@@ -1,11 +1,13 @@
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>@</title>
+  <meta name="theme-color" content="#0b1120">
+
+  <title>الصفحة الرئيسية</title>
 
   <style>
     :root {
@@ -14,6 +16,7 @@
       --panel: #18243a;
       --gold: #d6b36a;
       --muted: #aab5c7;
+      --border: rgba(214,179,106,.22);
     }
 
     * {
@@ -23,33 +26,235 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 40px 20px;
+      padding: clamp(20px, 4vw, 45px) 18px 60px;
       font-family: Tahoma, Arial, sans-serif;
       color: #f4f1e9;
+
       background:
-        radial-gradient(ellipse at 50% 0%, #26344b 0%, var(--bg) 65%);
+        radial-gradient(
+          ellipse at 50% 0%,
+          #26344b 0%,
+          var(--bg) 65%
+        );
+    }
+
+    button, input, select {
+      font-family: inherit;
     }
 
     .container {
-      width: min(100%, 1200px);
+      width: min(100%, 1350px);
       margin: auto;
+    }
+
+    /* رأس الصفحة */
+    .header {
       text-align: center;
+      margin-bottom: clamp(25px, 4vw, 42px);
     }
 
     h1 {
       margin: 0 0 12px;
-      font-size: clamp(26px, 4vw, 38px);
+      font-size: clamp(25px, 4vw, 40px);
       line-height: 1.7;
     }
 
     .subtitle {
       color: var(--muted);
-      margin: 0 auto 40px;
+      max-width: 650px;
+      margin: auto;
+      font-size: clamp(13px, 1.5vw, 15px);
       line-height: 2;
-      font-size: 15px;
     }
 
-    /* شبكة البطاقات */
+    /* شريط الأدوات */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .results-label {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* البحث */
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 48px;
+      padding: 0 43px 0 43px;
+
+      background: rgba(24,36,58,.95);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+
+      transition: border-color .2s;
+    }
+
+    .search-box input::placeholder {
+      color: #8290a6;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 19px;
+      pointer-events: none;
+    }
+
+    /* زر مسح البحث - زر واحد فقط */
+    .clear-search {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+
+      width: 29px;
+      height: 29px;
+
+      display: none;
+      align-items: center;
+      justify-content: center;
+
+      border: none;
+      border-radius: 8px;
+      background: #34435b;
+      color: #fff;
+
+      cursor: pointer;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .clear-search.visible {
+      display: flex;
+    }
+
+    .clear-search:hover {
+      background: #465875;
+    }
+
+    /* الإعدادات */
+    .settings-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .settings-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+
+      min-height: 48px;
+      padding: 0 17px;
+
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+
+      color: #f4f1e9;
+      font-size: 13px;
+      cursor: pointer;
+
+      transition: .2s;
+    }
+
+    .settings-button:hover,
+    .settings-button[aria-expanded="true"] {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .settings-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+
+      width: 250px;
+      padding: 17px;
+
+      background: #172238;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+
+      box-shadow: 0 15px 40px #0008;
+      z-index: 20;
+    }
+
+    .settings-menu.open {
+      display: block;
+      animation: appear .18s ease;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .setting-group {
+      margin-bottom: 17px;
+    }
+
+    .setting-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .setting-group label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .setting-select {
+      width: 100%;
+      padding: 11px;
+
+      border-radius: 9px;
+      border: 1px solid #34435b;
+      background: #0e192b;
+
+      color: #f4f1e9;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .setting-select:focus {
+      border-color: var(--gold);
+    }
+
+    /* شبكة البطاقات - تلقائي افتراضياً */
     .cards {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -59,98 +264,233 @@
 
     /* البطاقة */
     .card {
+      min-width: 0;
       padding: 14px;
+
       background: linear-gradient(
         145deg,
-        rgba(26, 39, 60, .97),
-        rgba(16, 25, 41, .97)
+        rgba(26,39,60,.97),
+        rgba(16,25,41,.97)
       );
 
-      border: 1px solid rgba(214, 179, 106, .25);
-      border-radius: 20px;
+      border: 1px solid var(--border);
+      border-radius: 19px;
       box-shadow: 0 15px 40px #0005;
 
       transition: transform .25s, border-color .25s;
-      min-width: 0;
     }
 
     .card:hover {
-      transform: translateY(-6px);
+      transform: translateY(-5px);
       border-color: var(--gold);
     }
 
-    /* إطار الصورة */
+    /* إطار الصورة الثابت */
     .image-frame {
       width: 100%;
       aspect-ratio: 4 / 5;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
       overflow: hidden;
-      border-radius: 14px;
-      border: 1px solid rgba(214, 179, 106, .35);
+
+      border-radius: 13px;
+      border: 1px solid rgba(214,179,106,.3);
+
       background: #101a2b;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
+    /* عرض الصورة كاملة دون قص */
     .image-frame img {
+      display: block;
       width: 100%;
       height: 100%;
-      display: block;
-      object-fit: cover;
+
+      object-fit: contain;
+      object-position: center;
+
       transition: transform .4s;
     }
 
     .card:hover .image-frame img {
-      transform: scale(1.04);
+      transform: scale(1.025);
     }
 
-    /* زر القراءة */
-    a.button {
+    /* عنوان البطاقة */
+    .card-title {
+      margin: 0 0 13px;
+      font-size: clamp(14px, 1.5vw, 17px);
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    /* زر الانتقال */
+    .button {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 9px;
 
       width: 100%;
-      min-height: 50px;
-      padding: 12px 10px;
+      min-height: 49px;
+      padding: 12px;
 
-      border-radius: 12px;
       background: var(--gold);
       color: #171717;
 
+      border-radius: 11px;
       text-decoration: none;
+
       font-weight: bold;
-      font-size: 15px;
+      font-size: 14px;
 
       transition: filter .2s, transform .2s;
     }
 
-    a.button:hover {
+    .button:hover {
       filter: brightness(1.12);
       transform: translateY(-2px);
     }
 
-    /* الشاشات المتوسطة */
-    @media (max-width: 950px) {
-      .cards {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* إخفاء الصور */
+    .cards.hide-images .image-frame {
+      display: none;
+    }
+
+    /* عرض عمود واحد */
+    .cards.one-column {
+      grid-template-columns: minmax(0, 550px);
+      justify-content: center;
+    }
+
+    /* عرض عمودين */
+    .cards.two-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* البحث */
+    .card[hidden] {
+      display: none !important;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 55px 20px;
+
+      background: rgba(24,36,58,.7);
+      border: 1px dashed var(--border);
+      border-radius: 17px;
+
+      color: var(--muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-icon {
+      display: block;
+      font-size: 38px;
+      margin-bottom: 15px;
+    }
+
+    .empty-state h2 {
+      color: #f4f1e9;
+      font-size: 18px;
+      margin: 0 0 10px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    /* التلقائي: الشاشات الكبيرة */
+    @media (max-width: 1100px) {
+      .cards:not(.one-column):not(.two-columns) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    /* الهواتف */
-    @media (max-width: 520px) {
-      body {
-        padding: 28px 16px;
+    /* التابلت */
+    @media (max-width: 800px) {
+      .cards:not(.one-column):not(.two-columns) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .cards {
+      .toolbar {
+        flex-wrap: wrap;
+      }
+
+      .search-box {
+        order: 1;
+        flex-basis: 100%;
+        max-width: none;
+      }
+
+      .results-label {
+        order: 2;
+      }
+
+      .settings-wrapper {
+        order: 3;
+        margin-right: auto;
+      }
+    }
+
+    /* الهاتف */
+    @media (max-width: 480px) {
+      body {
+        padding: 22px 12px 40px;
+      }
+
+      .cards:not(.one-column):not(.two-columns) {
         grid-template-columns: 1fr;
-        max-width: 360px;
-        margin: auto;
-        gap: 20px;
+      }
+
+      .cards.two-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .cards.one-column {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .card {
+        padding: 10px;
+        border-radius: 14px;
       }
 
       .image-frame {
-        aspect-ratio: 4 / 4;
+        aspect-ratio: 4 / 5;
+        margin-bottom: 10px;
+      }
+
+      .button {
+        font-size: 12px;
+        min-height: 43px;
+        padding: 9px 5px;
+      }
+
+      .card-title {
+        font-size: 12px;
+      }
+
+      .settings-menu {
+        width: min(250px, calc(100vw - 24px));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
@@ -160,59 +500,379 @@
 
   <main class="container">
 
-    <h1>الذكريات والقصص</h1>
+    <!-- رأس الصفحة -->
+    <header class="header">
 
-    <p class="subtitle">
-      مساحة لاستذكار الذكريات والاطلاع على القصص
-    </p>
+      <h1>الصفحة الرئيسية</h1>
 
-    <section class="cards">
+      <p class="subtitle">
+        منصة تجمع مختلف المواقع والصفحات، لتسهيل الوصول
+        إلى المحتوى والخدمات والمواضيع المتنوعة في مكان واحد.
+      </p>
 
-      <!-- البطاقة الأولى -->
-      <article class="card">
-        <div class="image-frame">
-          <img src="../../assets/images/ayman-photo.jpg" alt="صورة المرحوم أيمن">
+    </header>
+
+    <!-- شريط البحث والإعدادات -->
+    <section class="toolbar">
+
+      <!-- البحث -->
+      <div class="search-box">
+
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="ابحث عن موقع أو صفحة..."
+          autocomplete="off"
+          aria-label="البحث عن صفحة"
+        >
+
+        <!-- زر مسح واحد -->
+        <button
+          class="clear-search"
+          id="clearSearch"
+          type="button"
+          aria-label="مسح البحث"
+        >×</button>
+
+      </div>
+
+      <span class="results-label" id="resultsCount" aria-live="polite">
+        عدد الصفحات: 1
+      </span>
+
+      <!-- إعدادات العرض -->
+      <div class="settings-wrapper">
+
+        <button
+          class="settings-button"
+          id="settingsButton"
+          type="button"
+          aria-expanded="false"
+          aria-controls="settingsMenu"
+        >
+          <span>⚙</span>
+          إعدادات العرض
+        </button>
+
+        <div class="settings-menu" id="settingsMenu">
+
+          <div class="setting-group">
+
+            <label for="imageSetting">عرض الصور</label>
+
+            <select class="setting-select" id="imageSetting">
+              <option value="show">إظهار الصور</option>
+              <option value="hide">إخفاء الصور</option>
+            </select>
+
+          </div>
+
+          <div class="setting-group">
+
+            <label for="columnSetting">عدد الأعمدة</label>
+
+            <select class="setting-select" id="columnSetting">
+
+              <option value="auto">تلقائي حسب الشاشة</option>
+              <option value="one">عمود واحد</option>
+              <option value="two">عمودان</option>
+
+            </select>
+
+          </div>
+
         </div>
 
-        <a class="button" href="pages/Ayman-story.html">
-          📖 قراءة قصة المرحوم أيمن
-        </a>
-      </article>
-
-      <!-- انسخ البطاقة التالية لإضافة بطاقة جديدة -->
-      <article class="card">
-        <div class="image-frame">
-          <img src="YOUR_IMAGE_HERE.jpg" alt="صورة">
-        </div>
-
-        <a class="button" href="#">
-          📖 قراءة القصة
-        </a>
-      </article>
-
-      <article class="card">
-        <div class="image-frame">
-          <img src="YOUR_IMAGE_HERE.jpg" alt="صورة">
-        </div>
-
-        <a class="button" href="#">
-          📖 قراءة القصة
-        </a>
-      </article>
-
-      <article class="card">
-        <div class="image-frame">
-          <img src="YOUR_IMAGE_HERE.jpg" alt="صورة">
-        </div>
-
-        <a class="button" href="#">
-          📖 قراءة القصة
-        </a>
-      </article>
+      </div>
 
     </section>
 
+    <!-- البطاقات -->
+    <section class="cards" id="cards">
+
+      <!-- بطاقة المرحوم أيمن -->
+      <article
+        class="card"
+        data-search="قصة المرحوم أيمن أيمن قصة ذكريات"
+      >
+
+        <div class="image-frame">
+
+          <img
+            src="../assets/images/ayman-photo.jpg"
+            alt="صورة المرحوم أيمن"
+            loading="lazy"
+            decoding="async"
+          >
+
+        </div>
+
+        <h2 class="card-title">
+          قصة المرحوم أيمن
+        </h2>
+
+        <a class="button" href="pages/Ayman-story.html">
+          📖 قراءة القصة
+        </a>
+
+      </article>
+
+      <!--
+      نموذج إضافة بطاقة جديدة:
+
+      <article class="card" data-search="اسم الصفحة كلمات البحث">
+
+        <div class="image-frame">
+          <img
+            src="مسار-الصورة.jpg"
+            alt="وصف الصورة"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
+
+        <h2 class="card-title">اسم الصفحة</h2>
+
+        <a class="button" href="رابط-الصفحة">
+          🔗 فتح الصفحة
+        </a>
+
+      </article>
+      -->
+
+    </section>
+
+    <!-- لا توجد نتائج -->
+    <div class="empty-state" id="emptyState" role="status">
+
+      <span class="empty-icon">🔎</span>
+
+      <h2>لم يتم العثور على نتائج</h2>
+
+      <p>
+        لم نعثر على صفحة تطابق بحثك.
+        جرّب استخدام كلمات أخرى.
+      </p>
+
+    </div>
+
   </main>
+
+  <script>
+
+    const settingsButton =
+      document.getElementById("settingsButton");
+
+    const settingsMenu =
+      document.getElementById("settingsMenu");
+
+    const imageSetting =
+      document.getElementById("imageSetting");
+
+    const columnSetting =
+      document.getElementById("columnSetting");
+
+    const cards =
+      document.getElementById("cards");
+
+    const searchInput =
+      document.getElementById("searchInput");
+
+    const clearSearch =
+      document.getElementById("clearSearch");
+
+    const resultsCount =
+      document.getElementById("resultsCount");
+
+    const emptyState =
+      document.getElementById("emptyState");
+
+    const allCards =
+      [...cards.querySelectorAll(".card")];
+
+    // فتح وإغلاق الإعدادات
+    settingsButton.addEventListener("click", () => {
+
+      const isOpen =
+        settingsMenu.classList.toggle("open");
+
+      settingsButton.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+      );
+
+    });
+
+    // إغلاق القائمة عند الضغط خارجها
+    document.addEventListener("click", (event) => {
+
+      if (!event.target.closest(".settings-wrapper")) {
+
+        settingsMenu.classList.remove("open");
+
+        settingsButton.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+
+      }
+
+    });
+
+    // تطبيق إعدادات العرض
+    function applySettings() {
+
+      cards.classList.toggle(
+        "hide-images",
+        imageSetting.value === "hide"
+      );
+
+      cards.classList.remove(
+        "one-column",
+        "two-columns"
+      );
+
+      if (columnSetting.value === "one") {
+        cards.classList.add("one-column");
+      }
+
+      if (columnSetting.value === "two") {
+        cards.classList.add("two-columns");
+      }
+
+      // حفظ الاختيارات
+      try {
+
+        localStorage.setItem(
+          "siteImageSetting",
+          imageSetting.value
+        );
+
+        localStorage.setItem(
+          "siteColumnSetting",
+          columnSetting.value
+        );
+
+      } catch (error) {}
+
+    }
+
+    // استعادة إعدادات المستخدم
+    // التلقائي هو الافتراضي عند أول زيارة
+    try {
+
+      const savedImages =
+        localStorage.getItem("siteImageSetting");
+
+      const savedColumns =
+        localStorage.getItem("siteColumnSetting");
+
+      if (["show", "hide"].includes(savedImages)) {
+        imageSetting.value = savedImages;
+      } else {
+        imageSetting.value = "show";
+      }
+
+      if (["auto", "one", "two"].includes(savedColumns)) {
+        columnSetting.value = savedColumns;
+      } else {
+        columnSetting.value = "auto";
+      }
+
+    } catch (error) {
+
+      imageSetting.value = "show";
+      columnSetting.value = "auto";
+
+    }
+
+    imageSetting.addEventListener(
+      "change",
+      applySettings
+    );
+
+    columnSetting.addEventListener(
+      "change",
+      applySettings
+    );
+
+    // توحيد النص العربي للبحث
+    function normalizeText(text) {
+
+      return text
+        .toLowerCase()
+        .trim()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ");
+
+    }
+
+    // تنفيذ البحث
+    function performSearch() {
+
+      const query =
+        normalizeText(searchInput.value);
+
+      let visibleCount = 0;
+
+      allCards.forEach(card => {
+
+        const searchableText = normalizeText(
+          (card.dataset.search || "") + " " +
+          card.textContent
+        );
+
+        const matches =
+          searchableText.includes(query);
+
+        card.hidden = !matches;
+
+        if (matches) {
+          visibleCount++;
+        }
+
+      });
+
+      resultsCount.textContent =
+        `عدد النتائج: ${visibleCount} من ${allCards.length}`;
+
+      emptyState.classList.toggle(
+        "visible",
+        visibleCount === 0
+      );
+
+      clearSearch.classList.toggle(
+        "visible",
+        searchInput.value.length > 0
+      );
+
+    }
+
+    searchInput.addEventListener(
+      "input",
+      performSearch
+    );
+
+    // مسح البحث
+    clearSearch.addEventListener("click", () => {
+
+      searchInput.value = "";
+
+      performSearch();
+
+      searchInput.focus();
+
+    });
+
+    // تشغيل الإعدادات والبحث
+    applySettings();
+    performSearch();
+
+  </script>
 
 </body>
 </html>
